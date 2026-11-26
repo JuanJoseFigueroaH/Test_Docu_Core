@@ -1,0 +1,7 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>DocuCore.Domain</RootNamespace>
+  </PropertyGroup>
+
+</Project>
