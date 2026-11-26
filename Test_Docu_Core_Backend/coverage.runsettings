@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat Code Coverage">
+        <Configuration>
+          <Format>cobertura</Format>
+          <Exclude>
+            [*]DocuCore.Infrastructure.Persistence.Migrations.*,
+            [*]DocuCore.Infrastructure.Repositories.*,
+            [*]DocuCore.Infrastructure.Caching.*,
+            [*]DocuCore.Infrastructure.Storage.*,
+            [*]DocuCore.Infrastructure.Services.*,
+            [*]DocuCore.Infrastructure.Persistence.UnitOfWork,
+            [*]DocuCore.Infrastructure.Persistence.DocuCoreDbContext,
+            [*]DocuCore.Infrastructure.DependencyInjection.*
+          </Exclude>
+          <ExcludeByFile>
+            **/Migrations/*.cs
+          </ExcludeByFile>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>
