@@ -1,0 +1,159 @@
+services:
+
+  docucore-sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: docucore-sqlserver
+    hostname: docucore-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${SQL_SA_PASSWORD:-DocuCore_Pass123!}"
+      MSSQL_PID: "Developer"
+      MSSQL_COLLATION: "SQL_Latin1_General_CP1_CI_AS"
+    ports:
+      - "${SQL_PORT:-1433}:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+    networks:
+      - docucore-net
+    healthcheck:
+      test: /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$${MSSQL_SA_PASSWORD}" -C -Q "SELECT 1" -b -o /dev/null
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+    restart: unless-stopped
+
+  docucore-redis:
+    image: redis:7-alpine
+    container_name: docucore-redis
+    hostname: docucore-redis
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - docucore-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  docucore-api:
+    build:
+      context: ./Test_Docu_Core_Backend
+      dockerfile: Dockerfile
+    container_name: docucore-api
+    hostname: docucore-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Development"
+      ASPNETCORE_URLS: "http://+:8080"
+      ConnectionStrings__SqlServer: "Server=docucore-sqlserver,1433;Database=DocuCore;User Id=sa;Password=${SQL_SA_PASSWORD:-DocuCore_Pass123!};TrustServerCertificate=true;"
+      ConnectionStrings__Redis: "docucore-redis:6379"
+      Jwt__Secret: "${JWT_SECRET:-DocuCore_DevOnly_Secret_Key_Min32Chars!}"
+      FileStorage__BasePath: "/app/uploads"
+      Cors__AllowedOrigins__0: "http://localhost:4200"
+      Cors__AllowedOrigins__1: "http://localhost:8080"
+    ports:
+      - "${API_PORT:-8080}:8080"
+    volumes:
+      - uploads-data:/app/uploads
+    networks:
+      - docucore-net
+    depends_on:
+      docucore-sqlserver:
+        condition: service_healthy
+      docucore-redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/health/ready || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+  docucore-migrations:
+    image: mcr.microsoft.com/mssql-tools:latest
+    container_name: docucore-migrations
+    depends_on:
+      docucore-api:
+        condition: service_healthy
+    environment:
+      SQL_HOST: "docucore-sqlserver"
+      SQL_PORT: "1433"
+      SQL_USER: "sa"
+      SQL_PASSWORD: "${SQL_SA_PASSWORD:-DocuCore_Pass123!}"
+      SQL_DATABASE: "DocuCore"
+    volumes:
+      - ./database/docker-init:/docker-init:ro
+    networks:
+      - docucore-net
+    entrypoint: ["/bin/bash", "/docker-init/wait-and-seed.sh"]
+    restart: "no"
+
+  docucore-frontend:
+    build:
+      context: ./Test_Docu_Core_Frontend
+      dockerfile: Dockerfile
+    container_name: docucore-frontend
+    hostname: docucore-frontend
+    ports:
+      - "${FRONTEND_PORT:-4200}:80"
+    networks:
+      - docucore-net
+    depends_on:
+      docucore-api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:80/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+  docucore-load-data:
+    image: mcr.microsoft.com/mssql-tools:latest
+    container_name: docucore-load-data
+    profiles: ["load-data"]
+    depends_on:
+      docucore-api:
+        condition: service_healthy
+    environment:
+      SQL_HOST: "docucore-sqlserver"
+      SQL_PORT: "1433"
+      SQL_USER: "sa"
+      SQL_PASSWORD: "${SQL_SA_PASSWORD:-DocuCore_Pass123!}"
+      SQL_DATABASE: "DocuCore"
+    volumes:
+      - ./database/docker-init:/docker-init:ro
+    networks:
+      - docucore-net
+    entrypoint:
+      - /bin/bash
+      - -c
+      - |
+        echo "=== Loading 200K records for performance testing ==="
+        /opt/mssql-tools/bin/sqlcmd \
+          -S "$${SQL_HOST},$${SQL_PORT}" \
+          -U "$${SQL_USER}" \
+          -P "$${SQL_PASSWORD}" \
+          -d "$${SQL_DATABASE}" \
+          -C \
+          -i /docker-init/load-200k.sql \
+          -b
+        echo "=== Load complete ==="
+    restart: "no"
+
+volumes:
+  sqlserver-data:
+    driver: local
+  redis-data:
+    driver: local
+  uploads-data:
+    driver: local
+
+networks:
+  docucore-net:
+    driver: bridge
