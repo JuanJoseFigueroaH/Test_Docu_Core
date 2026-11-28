@@ -1,0 +1,17 @@
+<mat-form-field appearance="outline" class="full-width">
+  <mat-label>{{ label() }}</mat-label>
+  <mat-select [formControl]="control()">
+    @if (!required()) {
+      <mat-option [value]="null">— Ninguno —</mat-option>
+    }
+    @for (opt of options(); track opt.id) {
+      <mat-option [value]="opt.id">{{ opt.value }}</mat-option>
+    }
+  </mat-select>
+  @if (control().hasError('required')) {
+    <mat-error>{{ label() }} es requerido</mat-error>
+  }
+  @if (control().hasError('serverError')) {
+    <mat-error>{{ control().getError('serverError') }}</mat-error>
+  }
+</mat-form-field>

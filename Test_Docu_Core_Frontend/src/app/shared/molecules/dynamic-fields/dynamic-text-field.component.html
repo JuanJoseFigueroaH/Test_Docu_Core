@@ -1,0 +1,10 @@
+<mat-form-field appearance="outline" class="full-width">
+  <mat-label>{{ label() }}</mat-label>
+  <input matInput [formControl]="control()" />
+  @if (control().hasError('required')) {
+    <mat-error>{{ label() }} es requerido</mat-error>
+  }
+  @if (control().hasError('serverError')) {
+    <mat-error>{{ control().getError('serverError') }}</mat-error>
+  }
+</mat-form-field>

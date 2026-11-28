@@ -1,0 +1,37 @@
+@for (field of fields(); track field.fieldKey) {
+  <div class="field-row">
+    @switch (field.dataType) {
+      @case ('Text') {
+        <app-dynamic-text-field
+          [label]="field.label"
+          [control]="asFormControl(form().controls[field.fieldKey])"
+        />
+      }
+      @case ('Number') {
+        <app-dynamic-number-field
+          [label]="field.label"
+          [control]="asFormControl(form().controls[field.fieldKey])"
+        />
+      }
+      @case ('Date') {
+        <app-dynamic-date-field
+          [label]="field.label"
+          [control]="asFormControl(form().controls[field.fieldKey])"
+        />
+      }
+      @case ('Boolean') {
+        <mat-checkbox [formControl]="asFormControl(form().controls[field.fieldKey])">
+          {{ field.label }}
+        </mat-checkbox>
+      }
+      @case ('List') {
+        <app-dynamic-select-field
+          [label]="field.label"
+          [control]="asFormControl(form().controls[field.fieldKey])"
+          [options]="field.options"
+          [required]="field.isRequired"
+        />
+      }
+    }
+  </div>
+}

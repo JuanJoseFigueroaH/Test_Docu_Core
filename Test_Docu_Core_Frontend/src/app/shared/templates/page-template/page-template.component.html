@@ -1,0 +1,19 @@
+@if (loading()) {
+  <app-spinner />
+} @else if (error()) {
+  <app-empty-state
+    icon="error_outline"
+    [title]="errorTitle()"
+    [message]="error()!"
+  />
+} @else if (empty()) {
+  <app-empty-state
+    [icon]="emptyIcon()"
+    [title]="emptyTitle()"
+    [message]="emptyMessage()"
+  >
+    <ng-content select="[emptyAction]" />
+  </app-empty-state>
+} @else {
+  <ng-content />
+}

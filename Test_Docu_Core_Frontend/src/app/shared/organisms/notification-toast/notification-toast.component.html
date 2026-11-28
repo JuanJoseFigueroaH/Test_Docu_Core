@@ -1,0 +1,9 @@
+@for (n of notifications(); track n.id) {
+  <div class="toast" [class]="'toast-' + n.type" role="alert">
+    <mat-icon>{{ iconFor(n.type) }}</mat-icon>
+    <span class="toast-message">{{ n.message }}</span>
+    <button mat-icon-button (click)="dismiss(n.id)" aria-label="Cerrar notificación">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+}
