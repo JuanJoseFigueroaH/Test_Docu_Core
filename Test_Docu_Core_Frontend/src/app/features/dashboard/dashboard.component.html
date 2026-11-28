@@ -1,0 +1,72 @@
+<app-page-template [loading]="loading()" [error]="error()">
+  <div class="dashboard-header">
+    <h1>Inicio</h1>
+    <p>Bienvenido al Sistema de Gestión Documental DocuCore</p>
+  </div>
+
+  <div class="stats-grid">
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <mat-icon class="stat-icon" color="primary">category</mat-icon>
+        <div class="stat-info">
+          <span class="stat-value">{{ recordTypeCount() }}</span>
+          <span class="stat-label">Tipos de Expediente</span>
+        </div>
+      </mat-card-content>
+      <mat-card-actions>
+        <a mat-button routerLink="/record-types" color="primary">Ver Todos</a>
+      </mat-card-actions>
+    </mat-card>
+
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <mat-icon class="stat-icon" color="primary">folder_open</mat-icon>
+        <div class="stat-info">
+          <span class="stat-value">{{ recordCount() }}</span>
+          <span class="stat-label">Expedientes</span>
+        </div>
+      </mat-card-content>
+      <mat-card-actions>
+        <a mat-button routerLink="/records" color="primary">Ver Todos</a>
+      </mat-card-actions>
+    </mat-card>
+
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <mat-icon class="stat-icon" color="primary">search</mat-icon>
+        <div class="stat-info">
+          <span class="stat-value">Avanzada</span>
+          <span class="stat-label">Búsqueda</span>
+        </div>
+      </mat-card-content>
+      <mat-card-actions>
+        <a mat-button routerLink="/search" color="primary">Ir a Búsqueda</a>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+
+  @if (recentTypes().length > 0) {
+    <h2 class="section-title">Tipos de Expediente Recientes</h2>
+    <div class="recent-grid">
+      @for (rt of recentTypes(); track rt.id) {
+        <mat-card class="recent-card">
+          <mat-card-header>
+            <mat-icon mat-card-avatar>description</mat-icon>
+            <mat-card-title>{{ rt.name }}</mat-card-title>
+            <mat-card-subtitle>{{ rt.prefix }} &middot; {{ getPublishedVersion(rt) }}</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <p>{{ rt.description ?? 'Sin descripción' }}</p>
+            <div class="card-meta">
+              <app-status-badge [status]="rt.isActive ? 'active' : 'inactive'" [label]="rt.isActive ? 'Activo' : 'Inactivo'" />
+              <span class="meta-text">{{ rt.versions.length }} Versión(es)</span>
+            </div>
+          </mat-card-content>
+          <mat-card-actions>
+            <a mat-button [routerLink]="['/record-types', rt.id]" color="primary">Ver Detalle</a>
+          </mat-card-actions>
+        </mat-card>
+      }
+    </div>
+  }
+</app-page-template>

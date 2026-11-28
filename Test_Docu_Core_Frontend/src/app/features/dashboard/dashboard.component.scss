@@ -1,0 +1,24 @@
+.dashboard-header { margin-bottom: 24px; }
+.dashboard-header h1 { margin: 0 0 4px; }
+.dashboard-header p { margin: 0; color: var(--mat-sys-on-surface-variant); }
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px; margin-bottom: 32px;
+}
+.stat-card mat-card-content {
+  display: flex; align-items: center; gap: 16px; padding: 24px;
+}
+.stat-icon { font-size: 40px; width: 40px; height: 40px; }
+.stat-info { display: flex; flex-direction: column; }
+.stat-value { font-size: 28px; font-weight: 600; line-height: 1.2; }
+.stat-label { font-size: 14px; color: var(--mat-sys-on-surface-variant); }
+.section-title { margin: 0 0 16px; font-size: 18px; font-weight: 500; }
+.recent-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+.recent-card p { margin: 0 0 8px; color: var(--mat-sys-on-surface-variant); font-size: 14px; }
+.card-meta { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.meta-text { font-size: 13px; color: var(--mat-sys-on-surface-variant); }
