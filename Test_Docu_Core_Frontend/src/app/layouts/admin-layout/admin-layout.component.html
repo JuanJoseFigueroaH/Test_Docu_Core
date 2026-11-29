@@ -1,0 +1,69 @@
+<mat-sidenav-container class="layout-container">
+  <mat-sidenav
+    [mode]="isMobile() ? 'over' : 'side'"
+    [opened]="sidenavOpen()"
+    (closed)="sidenavOpen.set(false)"
+    class="sidenav"
+  >
+    <div class="sidenav-header">
+      <mat-icon class="logo-icon">description</mat-icon>
+      <span class="logo-text">DocuCore</span>
+    </div>
+
+    <mat-nav-list>
+      @for (item of navItems; track item.route) {
+        <a
+          mat-list-item
+          [routerLink]="item.route"
+          routerLinkActive="active-link"
+          [routerLinkActiveOptions]="{ exact: item.route === '/' }"
+          (click)="isMobile() && sidenavOpen.set(false)"
+        >
+          <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+          <span matListItemTitle>{{ item.label }}</span>
+        </a>
+      }
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="content-area">
+    <mat-toolbar class="toolbar">
+      <button mat-icon-button (click)="sidenavOpen.update(v => !v)" aria-label="Alternar menú">
+        <mat-icon>menu</mat-icon>
+      </button>
+
+      <nav class="breadcrumbs" aria-label="Ruta de navegación">
+        @for (crumb of breadcrumbs(); track crumb; let last = $last) {
+          @if (!last) {
+            <span class="crumb">{{ crumb }}</span>
+            <mat-icon class="crumb-sep">chevron_right</mat-icon>
+          } @else {
+            <span class="crumb current">{{ crumb }}</span>
+          }
+        }
+      </nav>
+
+      <span class="spacer"></span>
+
+      <button mat-icon-button [matMenuTriggerFor]="userMenu" aria-label="Menú de usuario">
+        <mat-icon>account_circle</mat-icon>
+      </button>
+      <mat-menu #userMenu="matMenu">
+        <div class="user-info" mat-menu-item disabled>
+          <strong>{{ user()?.username }}</strong>
+          <small>{{ user()?.role }}</small>
+        </div>
+        <button mat-menu-item (click)="logout()">
+          <mat-icon>logout</mat-icon>
+          <span>Cerrar Sesión</span>
+        </button>
+      </mat-menu>
+    </mat-toolbar>
+
+    <main class="main-content">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>
+
+<app-notification-toast />

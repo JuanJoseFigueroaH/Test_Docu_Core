@@ -1,0 +1,27 @@
+.page-header h1 { margin: 0 0 16px; }
+.search-card { margin-bottom: 16px; }
+.search-row { margin-bottom: 8px; }
+.type-select { width: 100%; max-width: 400px; }
+.filters-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 12px;
+}
+.filters-label { font-weight: 500; }
+.filter-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.field-select { flex: 1; min-width: 180px; }
+.op-select { width: 160px; }
+.value-field { flex: 1; min-width: 150px; }
+.sort-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+.search-progress { margin: 16px 0; }
+.results-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin: 16px 0 8px; font-weight: 500;
+}
+.full-width { width: 100%; }
+.results-table { margin-top: 8px; }
+.link { color: var(--mat-sys-primary); text-decoration: none; font-weight: 500; }
+.link:hover { text-decoration: underline; }
+@media (max-width: 768px) {
+  .filter-row, .sort-row { flex-direction: column; }
+  .op-select, .value-field, .field-select { width: 100%; }
+}
