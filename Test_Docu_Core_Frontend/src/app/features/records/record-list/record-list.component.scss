@@ -1,0 +1,10 @@
+.page-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 16px;
+}
+.page-header h1 { margin: 0; }
+.filters { margin-bottom: 16px; }
+.full-width { width: 100%; }
+.link { color: var(--mat-sys-primary); text-decoration: none; font-weight: 500; }
+.link:hover { text-decoration: underline; }
+.clickable-row:hover { background: var(--mat-sys-surface-container-low); }

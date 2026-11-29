@@ -1,0 +1,79 @@
+<div class="page-header">
+  <h1>Tipos de Expediente</h1>
+  @if (canCreate()) {
+    <a mat-flat-button color="primary" routerLink="create">
+      <mat-icon>add</mat-icon> Nuevo Tipo
+    </a>
+  }
+</div>
+
+<mat-form-field appearance="outline" class="search-field">
+  <mat-label>Buscar por nombre o prefijo</mat-label>
+  <mat-icon matPrefix>search</mat-icon>
+  <input matInput (input)="onSearch($event)" />
+</mat-form-field>
+
+<app-page-template
+  [loading]="loading()"
+  [error]="error()"
+  [empty]="!loading() && filteredItems().length === 0"
+  emptyTitle="Sin tipos de expediente"
+  emptyMessage="Crea tu primer tipo de expediente para comenzar."
+>
+  <table mat-table [dataSource]="paginatedItems()" class="full-width">
+    <ng-container matColumnDef="name">
+      <th mat-header-cell *matHeaderCellDef>Nombre</th>
+      <td mat-cell *matCellDef="let row">
+        <a [routerLink]="[row.id]" class="link">{{ row.name }}</a>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="prefix">
+      <th mat-header-cell *matHeaderCellDef>Prefijo</th>
+      <td mat-cell *matCellDef="let row"><code>{{ row.prefix }}</code></td>
+    </ng-container>
+
+    <ng-container matColumnDef="currentVersion">
+      <th mat-header-cell *matHeaderCellDef>versión Vigente</th>
+      <td mat-cell *matCellDef="let row">{{ getPublishedVersion(row) }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="status">
+      <th mat-header-cell *matHeaderCellDef>Estado</th>
+      <td mat-cell *matCellDef="let row">
+        <app-status-badge [status]="row.isActive ? 'active' : 'inactive'" [label]="row.isActive ? 'Activo' : 'Inactivo'" />
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="createdAt">
+      <th mat-header-cell *matHeaderCellDef>Creado</th>
+      <td mat-cell *matCellDef="let row">{{ row.createdAtUtc | date: 'mediumDate' }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef></th>
+      <td mat-cell *matCellDef="let row">
+        <a mat-icon-button [routerLink]="[row.id]" matTooltip="Ver detalle">
+          <mat-icon>visibility</mat-icon>
+        </a>
+        @if (canCreate()) {
+          <a mat-icon-button [routerLink]="[row.id, 'evolve']" matTooltip="Configurar">
+            <mat-icon>settings</mat-icon>
+          </a>
+        }
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="clickable-row"></tr>
+  </table>
+
+  <mat-paginator
+    [length]="filteredItems().length"
+    [pageSize]="pageSize"
+    [pageIndex]="pageIndex()"
+    [pageSizeOptions]="[10, 25, 50]"
+    (page)="onPage($event)"
+    showFirstLastButtons
+  />
+</app-page-template>

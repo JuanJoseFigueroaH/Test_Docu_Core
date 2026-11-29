@@ -1,0 +1,165 @@
+<div class="page-header">
+  <h1>Crear Tipo de Expediente</h1>
+</div>
+
+<mat-card>
+  @if (saving()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  <mat-card-content>
+    <mat-tab-group [(selectedIndex)]="activeTab">
+      <mat-tab label="configuración">
+        <div class="tab-content">
+          <form [formGroup]="form">
+            <div class="form-row">
+              <mat-form-field appearance="outline" class="flex-field">
+                <mat-label>Nombre</mat-label>
+                <input matInput formControlName="name" />
+                @if (form.controls.name.hasError('required')) {
+                  <mat-error>Nombre es requerido</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="prefix-field">
+                <mat-label>Prefijo</mat-label>
+                <input matInput formControlName="prefix" maxlength="10" />
+                @if (form.controls.prefix.hasError('required')) {
+                  <mat-error>Prefijo es requerido</mat-error>
+                }
+                <mat-hint>2-10 caracteres alfanuméricos</mat-hint>
+              </mat-form-field>
+            </div>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>descripción</mat-label>
+              <textarea matInput formControlName="description" rows="2"></textarea>
+            </mat-form-field>
+
+            <mat-divider />
+
+            <div class="fields-header">
+              <h3>Definición de Campos ({{ fieldsArray.length }})</h3>
+              <button mat-stroked-button type="button" (click)="addField()">
+                <mat-icon>add</mat-icon> Agregar Campo
+              </button>
+            </div>
+
+            @if (fieldsArray.length === 0) {
+              <p class="empty-hint">Agrega al menos un campo para definir la estructura del expediente.</p>
+            }
+
+            <div formArrayName="fields" cdkDropList (cdkDropListDropped)="dropField($event)">
+              @for (field of fieldsArray.controls; track $index; let i = $index) {
+                <div class="field-card" [formGroupName]="i" cdkDrag>
+                  <div class="drag-handle" cdkDragHandle>
+                    <mat-icon>drag_indicator</mat-icon>
+                    <span class="field-order">#{{ i + 1 }}</span>
+                  </div>
+                  <div class="field-body">
+                    <div class="field-row">
+                      <mat-form-field appearance="outline" class="flex-field">
+                        <mat-label>Clave</mat-label>
+                        <input matInput formControlName="fieldKey" placeholder="nombre_campo" />
+                        <mat-hint>Minúsculas con guiones bajos</mat-hint>
+                      </mat-form-field>
+
+                      <mat-form-field appearance="outline" class="flex-field">
+                        <mat-label>Nombre</mat-label>
+                        <input matInput formControlName="name" />
+                      </mat-form-field>
+
+                      <mat-form-field appearance="outline" class="flex-field">
+                        <mat-label>Etiqueta</mat-label>
+                        <input matInput formControlName="label" />
+                      </mat-form-field>
+                    </div>
+
+                    <div class="field-row">
+                      <mat-form-field appearance="outline" class="type-field">
+                        <mat-label>Tipo de Dato</mat-label>
+                        <mat-select formControlName="dataType">
+                          @for (ft of fieldTypes; track ft) {
+                            <mat-option [value]="ft">{{ fieldTypeLabel(ft) }}</mat-option>
+                          }
+                        </mat-select>
+                      </mat-form-field>
+
+                      <mat-checkbox formControlName="isRequired">Obligatorio</mat-checkbox>
+
+                      <span class="spacer"></span>
+
+                      <button mat-icon-button type="button" (click)="moveField(i, -1)" [disabled]="i === 0" matTooltip="Subir">
+                        <mat-icon>arrow_upward</mat-icon>
+                      </button>
+                      <button mat-icon-button type="button" (click)="moveField(i, 1)" [disabled]="i === fieldsArray.length - 1" matTooltip="Bajar">
+                        <mat-icon>arrow_downward</mat-icon>
+                      </button>
+                      <button mat-icon-button type="button" color="warn" (click)="removeField(i)" matTooltip="Eliminar campo">
+                        <mat-icon>delete</mat-icon>
+                      </button>
+                    </div>
+
+                    @if (field.get('dataType')?.value === 'List') {
+                      <div class="options-section">
+                        <div class="options-header">
+                          <span>Opciones de Lista</span>
+                          <button mat-stroked-button type="button" (click)="addOption(i)">
+                            <mat-icon>add</mat-icon> opción
+                          </button>
+                        </div>
+                        <div formArrayName="options">
+                          @for (opt of getOptionsArray(i).controls; track $index; let j = $index) {
+                            <div class="option-row" [formGroupName]="j">
+                              <mat-form-field appearance="outline" class="flex-field">
+                                <mat-label>Valor</mat-label>
+                                <input matInput formControlName="value" />
+                              </mat-form-field>
+                              <button mat-icon-button type="button" color="warn" (click)="removeOption(i, j)">
+                                <mat-icon>close</mat-icon>
+                              </button>
+                            </div>
+                          }
+                        </div>
+                        @if (getOptionsArray(i).length === 0) {
+                          <p class="empty-hint">Los campos tipo Lista requieren al menos una opción.</p>
+                        }
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+
+            <div class="form-actions">
+              <button mat-button type="button" (click)="cancel()">Cancelar</button>
+              <button mat-stroked-button type="button" (click)="showPreview()" [disabled]="fieldsArray.length === 0">
+                <mat-icon>preview</mat-icon> Previsualizar
+              </button>
+              <button mat-flat-button color="primary" type="button" (click)="onSubmit()" [disabled]="saving()">
+                Crear Tipo de Expediente
+              </button>
+            </div>
+          </form>
+        </div>
+      </mat-tab>
+
+      <mat-tab label="Previsualización">
+        <div class="tab-content">
+          @if (previewFields().length > 0) {
+            <h3>Vista previa del formulario generado</h3>
+            <mat-card class="preview-card">
+              <mat-card-content>
+                <app-dynamic-form-renderer [fields]="previewFields()" [form]="previewForm()" />
+              </mat-card-content>
+            </mat-card>
+          } @else {
+            <p class="empty-hint">Agrega campos en la pestaña de configuración para ver la previsualización.</p>
+          }
+          <div class="form-actions">
+            <button mat-button type="button" (click)="activeTab = 0">Volver a configuración</button>
+          </div>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </mat-card-content>
+</mat-card>

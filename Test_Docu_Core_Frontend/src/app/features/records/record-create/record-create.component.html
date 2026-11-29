@@ -1,0 +1,53 @@
+<div class="page-header">
+  <h1>Crear Expediente</h1>
+</div>
+
+<mat-card>
+  @if (saving()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  <mat-card-content>
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Tipo de Expediente</mat-label>
+      <mat-select (selectionChange)="onTypeSelected($event.value)">
+        @for (rt of recordTypes(); track rt.id) {
+          <mat-option [value]="rt.id">{{ rt.name }} ({{ rt.prefix }})</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    @if (dynamicForm()) {
+      <form [formGroup]="wrapperForm" (ngSubmit)="onSubmit()">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>título</mat-label>
+          <input matInput formControlName="title" />
+          @if (wrapperForm.controls.title.hasError('required')) {
+            <mat-error>El título es requerido</mat-error>
+          }
+        </mat-form-field>
+
+        <h3>Campos — v{{ selectedVersion()?.versionNumber }}</h3>
+
+        <app-dynamic-form-renderer
+          [fields]="currentFields()"
+          [form]="dynamicForm()!"
+        />
+
+        @if (serverErrors().length > 0) {
+          <div class="server-errors">
+            @for (err of serverErrors(); track err) {
+              <p class="error-msg">{{ err }}</p>
+            }
+          </div>
+        }
+
+        <div class="form-actions">
+          <button mat-button type="button" (click)="cancel()">Cancelar</button>
+          <button mat-flat-button color="primary" type="submit" [disabled]="saving()">
+            Crear Expediente
+          </button>
+        </div>
+      </form>
+    }
+  </mat-card-content>
+</mat-card>

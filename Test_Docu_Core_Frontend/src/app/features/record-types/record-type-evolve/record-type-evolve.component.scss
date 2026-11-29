@@ -1,0 +1,35 @@
+.page-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
+.page-header h1 { margin: 0; }
+.subtitle { margin: 4px 0 0; color: var(--mat-sys-on-surface-variant); }
+.full-width { width: 100%; }
+.form-row { display: flex; gap: 16px; flex-wrap: wrap; }
+.flex-field { flex: 1; min-width: 180px; }
+.type-field { width: 180px; }
+.spacer { flex: 1; }
+.fields-header { display: flex; justify-content: space-between; align-items: center; margin: 16px 0; }
+.fields-header h3 { margin: 0; }
+.field-card {
+  display: flex; gap: 8px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 8px; padding: 12px; margin-bottom: 12px;
+}
+.field-card.removed { opacity: 0.5; border-color: red; }
+.drag-handle { display: flex; flex-direction: column; align-items: center; padding-top: 8px; cursor: grab; color: var(--mat-sys-on-surface-variant); }
+.field-order { font-size: 12px; font-weight: 600; }
+.field-body { flex: 1; }
+.options-section { margin: 8px 0 4px; padding: 8px; border-left: 3px solid var(--mat-sys-primary); }
+.options-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: 500; }
+.option-row { display: flex; gap: 8px; align-items: center; }
+.form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.impact-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 16px 0; }
+.impact-stat mat-card-content { display: flex; flex-direction: column; align-items: center; padding: 16px; }
+.stat-value { font-size: 28px; font-weight: 600; }
+.stat-label { font-size: 13px; color: var(--mat-sys-on-surface-variant); }
+.warning-card { border-left: 4px solid orange; margin: 12px 0; }
+.warning-card mat-card-content { display: flex; align-items: center; gap: 8px; }
+.change-item { display: flex; gap: 8px; align-items: flex-start; padding: 8px; border-bottom: 1px solid var(--mat-sys-outline-variant); }
+.change-item.breaking { background: rgba(255,152,0,.05); }
+.change-desc { margin: 2px 0 0; color: var(--mat-sys-on-surface-variant); font-size: 13px; }
+.change-diff { margin: 2px 0 0; font-family: monospace; font-size: 12px; }
+.recommendation { font-style: italic; color: var(--mat-sys-on-surface-variant); margin-top: 16px; padding: 12px; background: var(--mat-sys-surface-container); border-radius: 8px; }
+@media (max-width: 768px) { .form-row { flex-direction: column; } .type-field { width: 100%; } }

@@ -1,0 +1,37 @@
+.page-header {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  margin-bottom: 16px;
+}
+.page-header h1 { margin: 0; }
+.subtitle { margin: 4px 0 0; color: var(--mat-sys-on-surface-variant); display: flex; align-items: center; gap: 8px; }
+.info-card { margin-bottom: 16px; }
+.info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.info-item { display: flex; flex-direction: column; }
+.info-label { font-size: 12px; color: var(--mat-sys-on-surface-variant); text-transform: uppercase; }
+.info-value { font-size: 15px; font-weight: 500; }
+.fields-list { padding: 16px 0; }
+.field-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 0;
+}
+.field-meta { display: flex; flex-direction: column; }
+.field-label { font-weight: 500; }
+.field-type { font-size: 12px; color: var(--mat-sys-on-surface-variant); }
+.field-value { text-align: right; max-width: 60%; word-break: break-word; }
+.docs-section { padding: 16px 0; }
+.drop-zone {
+  border: 2px dashed var(--mat-sys-outline-variant);
+  border-radius: 12px; padding: 32px; text-align: center;
+  margin-bottom: 16px; transition: all 0.2s;
+  cursor: pointer;
+}
+.drop-zone.drag-over { border-color: var(--mat-sys-primary); background: rgba(var(--mat-sys-primary-rgb, 0,0,0), .04); }
+.drop-icon { font-size: 48px; width: 48px; height: 48px; color: var(--mat-sys-on-surface-variant); }
+.drop-hint { font-size: 12px; color: var(--mat-sys-on-surface-variant); margin-top: 4px; }
+.upload-progress { margin-bottom: 16px; }
+.upload-error { color: #d32f2f; font-size: 13px; margin-bottom: 8px; }
+.file-icon { vertical-align: middle; margin-right: 4px; color: #d32f2f; font-size: 20px; width: 20px; height: 20px; }
+.full-width { width: 100%; }
+.link { color: var(--mat-sys-primary); cursor: pointer; text-decoration: underline; }
+.empty-section { text-align: center; color: var(--mat-sys-on-surface-variant); padding: 24px; }
+@media (max-width: 768px) { .page-header { flex-direction: column; gap: 12px; } }

@@ -1,0 +1,218 @@
+<app-page-template [loading]="loading()" [error]="error()">
+  @if (recordType(); as rt) {
+    <div class="page-header">
+      <div>
+        <h1>{{ rt.name }}</h1>
+        <p class="subtitle">
+          <code>{{ rt.prefix }}</code> &middot;
+          {{ rt.description ?? 'Sin descripción' }} &middot;
+          <app-status-badge [status]="rt.isActive ? 'active' : 'inactive'" [label]="rt.isActive ? 'Activo' : 'Inactivo'" />
+        </p>
+      </div>
+      <div class="actions">
+        <a mat-button routerLink="/record-types">
+          <mat-icon>arrow_back</mat-icon> Volver
+        </a>
+        @if (canEdit()) {
+          <a mat-stroked-button [routerLink]="['/record-types', rt.id, 'evolve']">
+            <mat-icon>upgrade</mat-icon> Evolucionar
+          </a>
+        }
+      </div>
+    </div>
+
+    <mat-tab-group>
+      <mat-tab label="configuración Vigente">
+        <div class="tab-content">
+          @if (publishedVersion(); as v) {
+            <div class="version-info">
+              <app-status-badge [status]="v.status" [label]="v.status" />
+              <span>versión {{ v.versionNumber }}</span>
+              @if (v.publishedAtUtc) {
+                <span class="meta">Publicada: {{ v.publishedAtUtc | date: 'medium' }}</span>
+              }
+            </div>
+
+            <h3>Campos ({{ v.fieldDefinitions.length }})</h3>
+            <table mat-table [dataSource]="v.fieldDefinitions" class="full-width">
+              <ng-container matColumnDef="displayOrder">
+                <th mat-header-cell *matHeaderCellDef>#</th>
+                <td mat-cell *matCellDef="let f">{{ f.displayOrder }}</td>
+              </ng-container>
+              <ng-container matColumnDef="fieldKey">
+                <th mat-header-cell *matHeaderCellDef>Clave</th>
+                <td mat-cell *matCellDef="let f"><code>{{ f.fieldKey }}</code></td>
+              </ng-container>
+              <ng-container matColumnDef="label">
+                <th mat-header-cell *matHeaderCellDef>Etiqueta</th>
+                <td mat-cell *matCellDef="let f">{{ f.label }}</td>
+              </ng-container>
+              <ng-container matColumnDef="dataType">
+                <th mat-header-cell *matHeaderCellDef>Tipo</th>
+                <td mat-cell *matCellDef="let f">{{ f.dataType }}</td>
+              </ng-container>
+              <ng-container matColumnDef="isRequired">
+                <th mat-header-cell *matHeaderCellDef>Obligatorio</th>
+                <td mat-cell *matCellDef="let f">
+                  <mat-icon [class.text-success]="f.isRequired">{{ f.isRequired ? 'check_circle' : 'remove' }}</mat-icon>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="options">
+                <th mat-header-cell *matHeaderCellDef>Opciones</th>
+                <td mat-cell *matCellDef="let f">
+                  @if (f.dataType === 'List') {
+                    <mat-chip-set>
+                      @for (opt of f.options; track opt.id) {
+                        <mat-chip>{{ opt.value }}</mat-chip>
+                      }
+                    </mat-chip-set>
+                  }
+                </td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="fieldColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: fieldColumns;"></tr>
+            </table>
+          } @else {
+            <p class="empty-tab">No hay Versión publicada.</p>
+          }
+
+          @if (draftVersion(); as draft) {
+            <mat-card class="draft-card">
+              <mat-card-header>
+                <mat-icon mat-card-avatar color="warn">edit_note</mat-icon>
+                <mat-card-title>Borrador v{{ draft.versionNumber }}</mat-card-title>
+                <mat-card-subtitle>{{ draft.changeDescription ?? 'Sin descripción de cambio' }}</mat-card-subtitle>
+              </mat-card-header>
+              <mat-card-actions>
+                @if (canPublish()) {
+                  <button mat-flat-button color="primary" (click)="publishVersion(draft)">
+                    <mat-icon>publish</mat-icon> Publicar v{{ draft.versionNumber }}
+                  </button>
+                }
+              </mat-card-actions>
+            </mat-card>
+          }
+        </div>
+      </mat-tab>
+
+      <mat-tab label="Historial de Versiones">
+        <div class="tab-content">
+          @if (history().length > 0) {
+            <table mat-table [dataSource]="history()" class="full-width">
+              <ng-container matColumnDef="versionNumber">
+                <th mat-header-cell *matHeaderCellDef>versión</th>
+                <td mat-cell *matCellDef="let h">v{{ h.versionNumber }}</td>
+              </ng-container>
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef>Estado</th>
+                <td mat-cell *matCellDef="let h">
+                  <app-status-badge [status]="h.status" [label]="h.status" />
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="fieldCount">
+                <th mat-header-cell *matHeaderCellDef>Campos</th>
+                <td mat-cell *matCellDef="let h">{{ h.fieldDefinitions.length }}</td>
+              </ng-container>
+              <ng-container matColumnDef="recordCount">
+                <th mat-header-cell *matHeaderCellDef>Expedientes</th>
+                <td mat-cell *matCellDef="let h">{{ h.recordCount }}</td>
+              </ng-container>
+              <ng-container matColumnDef="changeDescription">
+                <th mat-header-cell *matHeaderCellDef>descripción del Cambio</th>
+                <td mat-cell *matCellDef="let h">{{ h.changeDescription ?? '—' }}</td>
+              </ng-container>
+              <ng-container matColumnDef="publishedAtUtc">
+                <th mat-header-cell *matHeaderCellDef>Publicado</th>
+                <td mat-cell *matCellDef="let h">{{ h.publishedAtUtc ? (h.publishedAtUtc | date: 'medium') : '—' }}</td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="historyColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: historyColumns;" (click)="selectedHistory.set(row)" class="clickable-row" [class.selected]="selectedHistory()?.versionNumber === row.versionNumber"></tr>
+            </table>
+
+            @if (selectedHistory(); as sel) {
+              <mat-expansion-panel class="compare-panel" expanded>
+                <mat-expansion-panel-header>
+                  <mat-panel-title>Campos de v{{ sel.versionNumber }}</mat-panel-title>
+                  <mat-panel-description>{{ sel.fieldDefinitions.length }} campo(s), {{ sel.recordCount }} expediente(s)</mat-panel-description>
+                </mat-expansion-panel-header>
+                <table mat-table [dataSource]="sel.fieldDefinitions" class="full-width">
+                  <ng-container matColumnDef="displayOrder">
+                    <th mat-header-cell *matHeaderCellDef>#</th>
+                    <td mat-cell *matCellDef="let f">{{ f.displayOrder }}</td>
+                  </ng-container>
+                  <ng-container matColumnDef="fieldKey">
+                    <th mat-header-cell *matHeaderCellDef>Clave</th>
+                    <td mat-cell *matCellDef="let f"><code>{{ f.fieldKey }}</code></td>
+                  </ng-container>
+                  <ng-container matColumnDef="label">
+                    <th mat-header-cell *matHeaderCellDef>Etiqueta</th>
+                    <td mat-cell *matCellDef="let f">{{ f.label }}</td>
+                  </ng-container>
+                  <ng-container matColumnDef="dataType">
+                    <th mat-header-cell *matHeaderCellDef>Tipo</th>
+                    <td mat-cell *matCellDef="let f">{{ f.dataType }}</td>
+                  </ng-container>
+                  <ng-container matColumnDef="isRequired">
+                    <th mat-header-cell *matHeaderCellDef>Obligatorio</th>
+                    <td mat-cell *matCellDef="let f">
+                      <mat-icon [class.text-success]="f.isRequired">{{ f.isRequired ? 'check_circle' : 'remove' }}</mat-icon>
+                    </td>
+                  </ng-container>
+                  <ng-container matColumnDef="options">
+                    <th mat-header-cell *matHeaderCellDef>Opciones</th>
+                    <td mat-cell *matCellDef="let f">
+                      @if (f.dataType === 'List') {
+                        <mat-chip-set>
+                          @for (opt of f.options; track opt.id) {
+                            <mat-chip>{{ opt.value }}</mat-chip>
+                          }
+                        </mat-chip-set>
+                      }
+                    </td>
+                  </ng-container>
+                  <tr mat-header-row *matHeaderRowDef="fieldColumns"></tr>
+                  <tr mat-row *matRowDef="let row; columns: fieldColumns;"></tr>
+                </table>
+              </mat-expansion-panel>
+            }
+          } @else {
+            <p class="empty-tab">Sin historial de versiones disponible.</p>
+          }
+        </div>
+      </mat-tab>
+
+      <mat-tab label="Expedientes Asociados">
+        <div class="tab-content">
+          @if (records().length > 0) {
+            <table mat-table [dataSource]="records()" class="full-width">
+              <ng-container matColumnDef="code">
+                <th mat-header-cell *matHeaderCellDef>Código</th>
+                <td mat-cell *matCellDef="let r">
+                  <a [routerLink]="['/records', r.id]" class="link">{{ r.code }}</a>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="title">
+                <th mat-header-cell *matHeaderCellDef>título</th>
+                <td mat-cell *matCellDef="let r">{{ r.title }}</td>
+              </ng-container>
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef>Estado</th>
+                <td mat-cell *matCellDef="let r">
+                  <app-status-badge [status]="r.status" [label]="r.status" />
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="createdAtUtc">
+                <th mat-header-cell *matHeaderCellDef>Creado</th>
+                <td mat-cell *matCellDef="let r">{{ r.createdAtUtc | date: 'mediumDate' }}</td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="recordColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: recordColumns;"></tr>
+            </table>
+          } @else {
+            <p class="empty-tab">No hay expedientes creados con este tipo.</p>
+          }
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  }
+</app-page-template>

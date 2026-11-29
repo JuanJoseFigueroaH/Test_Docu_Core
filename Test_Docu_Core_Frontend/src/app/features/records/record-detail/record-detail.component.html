@@ -1,0 +1,131 @@
+<app-page-template [loading]="loading()" [error]="error()">
+  @if (record(); as r) {
+    <div class="page-header">
+      <div>
+        <h1>{{ r.code }} — {{ r.title }}</h1>
+        <p class="subtitle">
+          {{ r.recordType.name }} ({{ r.recordType.prefix }}) &middot;
+          versión histórica: v{{ r.version.versionNumber }} &middot;
+          <app-status-badge [status]="r.status" [label]="r.status" />
+        </p>
+      </div>
+      <a mat-button routerLink="/records">
+        <mat-icon>arrow_back</mat-icon> Volver
+      </a>
+    </div>
+
+    <mat-card class="info-card">
+      <mat-card-content>
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="info-label">Código</span>
+            <span class="info-value">{{ r.code }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Número Secuencial</span>
+            <span class="info-value">{{ r.sequenceNumber }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Creado</span>
+            <span class="info-value">{{ r.createdAtUtc | date: 'medium' }}</span>
+          </div>
+          @if (r.updatedAtUtc) {
+            <div class="info-item">
+              <span class="info-label">Actualizado</span>
+              <span class="info-value">{{ r.updatedAtUtc | date: 'medium' }}</span>
+            </div>
+          }
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-tab-group>
+      <mat-tab label="Campos (v{{ r.version.versionNumber }})">
+        <div class="fields-list">
+          @for (fv of r.fieldValues; track fv.fieldKey) {
+            <div class="field-item">
+              <div class="field-meta">
+                <span class="field-label">{{ fv.fieldLabel }}</span>
+                <span class="field-type">{{ fv.dataType }}</span>
+              </div>
+              <span class="field-value">{{ displayValue(fv) }}</span>
+            </div>
+            <mat-divider />
+          }
+          @if (r.fieldValues.length === 0) {
+            <p class="empty-section">Sin valores de campo registrados.</p>
+          }
+        </div>
+      </mat-tab>
+
+      <mat-tab label="Documentos ({{ documents().length }})">
+        <div class="docs-section">
+          @if (canUpload()) {
+            <div
+              class="drop-zone"
+              [class.drag-over]="dragOver()"
+              (dragover)="onDragOver($event)"
+              (dragleave)="dragOver.set(false)"
+              (drop)="onDrop($event)"
+            >
+              <input
+                type="file"
+                accept="application/pdf"
+                (change)="onFileSelected($event)"
+                #fileInput
+                hidden
+              />
+              <mat-icon class="drop-icon">cloud_upload</mat-icon>
+              <p>Arrastra un PDF aquí o <a (click)="fileInput.click()" class="link">selecciona un archivo</a></p>
+              <p class="drop-hint">máximo 20 MiB, solo PDF</p>
+            </div>
+            @if (uploading()) {
+              <mat-progress-bar mode="indeterminate" class="upload-progress" />
+            }
+            @if (uploadError()) {
+              <p class="upload-error">{{ uploadError() }}</p>
+            }
+          }
+
+          @if (documents().length > 0) {
+            <table mat-table [dataSource]="documents()" class="full-width">
+              <ng-container matColumnDef="fileName">
+                <th mat-header-cell *matHeaderCellDef>Archivo</th>
+                <td mat-cell *matCellDef="let d">
+                  <mat-icon class="file-icon">picture_as_pdf</mat-icon>
+                  {{ d.fileName }}
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="fileSizeBytes">
+                <th mat-header-cell *matHeaderCellDef>Tamaño</th>
+                <td mat-cell *matCellDef="let d">{{ d.fileSizeBytes | fileSize }}</td>
+              </ng-container>
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef>Estado</th>
+                <td mat-cell *matCellDef="let d">
+                  <app-status-badge [status]="d.storageStatus" [label]="d.storageStatus" />
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="createdAtUtc">
+                <th mat-header-cell *matHeaderCellDef>Subido</th>
+                <td mat-cell *matCellDef="let d">{{ d.createdAtUtc | date: 'medium' }}</td>
+              </ng-container>
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef></th>
+                <td mat-cell *matCellDef="let d">
+                  <button mat-icon-button (click)="downloadDoc(r.id, d.id, d.fileName)" matTooltip="Descargar" [disabled]="d.storageStatus !== 'Available'">
+                    <mat-icon>download</mat-icon>
+                  </button>
+                </td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="docColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: docColumns;"></tr>
+            </table>
+          } @else {
+            <p class="empty-section">Sin documentos adjuntos.</p>
+          }
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  }
+</app-page-template>
